@@ -1,119 +1,24 @@
 package com.example.xiaomi13tgamingbooster
 
 import android.app.Activity
-import android.os.BatteryManager
 import android.os.Bundle
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import java.util.Locale
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
-    private lateinit var batteryInfo: TextView
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this)
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 44, 36, 36)
-            setBackgroundColor(0xFF101820.toInt())
-        }
-        scroll.addView(root)
-        setContentView(scroll)
-
-        val title = TextView(this).apply {
-            text = "XIAOMI 13T\nGAMING BOOSTER"
-            textSize = 26f
-            setTextColor(0xFFFFFFFF.toInt())
-            gravity = Gravity.CENTER
-        }
-        root.addView(title, matchWrap())
-        val subtitle = TextView(this).apply {
-            text = "HyperOS • Tanpa root • Pendamping gaming"
-            textSize = 14f
-            setTextColor(0xFFB8C7D9.toInt())
-            gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 28)
-        }
-        root.addView(subtitle, matchWrap())
-
-        batteryInfo = TextView(this).apply {
-            textSize = 17f
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(18, 22, 18, 22)
-            setBackgroundColor(0xFF243447.toInt())
-        }
-        root.addView(batteryInfo, matchWrap())
-        refreshBattery()
-
-        addButton(root, "BUKA MOBILE LEGENDS") { openMl() }
-        addButton(root, "PENGATURAN LAYAR / REFRESH RATE") {
-            openSettings(Settings.ACTION_DISPLAY_SETTINGS)
-        }
-        addButton(root, "PENGATURAN BATERAI") {
-            openSettings(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-        }
-        addButton(root, "PENGATURAN APLIKASI") {
-            openSettings(Settings.ACTION_APPLICATION_SETTINGS)
-        }
-        addButton(root, "SEGARKAN STATUS BATERAI") { refreshBattery() }
-
-        val note = TextView(this).apply {
-            text = "\nCatatan:\n• Aplikasi ini tidak memaksa FPS 120/144.\n• Suhu yang ditampilkan adalah suhu baterai, bukan CPU/GPU.\n• Gunakan Game Turbo bawaan Xiaomi untuk pengaturan game.\n• Hindari aplikasi booster/cleaner yang menjanjikan FPS ajaib."
-            textSize = 14f
-            setTextColor(0xFFB8C7D9.toInt())
-            setPadding(4, 22, 4, 10)
-        }
-        root.addView(note, matchWrap())
-    }
-
-    private fun matchWrap() = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-    )
-
-    private fun addButton(root: LinearLayout, label: String, action: () -> Unit) {
-        val button = Button(this).apply {
-            text = label
-            textSize = 14f
-            isAllCaps = false
-            setOnClickListener { action() }
-        }
-        val params = matchWrap()
-        params.setMargins(0, 14, 0, 0)
-        root.addView(button, params)
-    }
-
-    private fun refreshBattery() {
-        val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val tempIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val tenthsC = tempIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
-        val status = tempIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
-        val temp = if (tenthsC >= 0) String.format(Locale.US, "%.1f°C", tenthsC / 10.0) else "Tidak tersedia"
-        batteryInfo.text = "BATERAI: ${if (level >= 0) "$level%" else "Tidak tersedia"}\n" +
-            "STATUS: ${if (charging) "Mengisi / penuh" else "Tidak mengisi"}\n" +
-            "SUHU BATERAI: $temp"
-    }
-
-    private fun openMl() {
-        val launch = packageManager.getLaunchIntentForPackage("com.mobile.legends")
-        if (launch != null) startActivity(launch)
-        else {
-            android.widget.Toast.makeText(this, "Mobile Legends tidak ditemukan.", android.widget.Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun openSettings(action: String) {
-        try { startActivity(Intent(action)) }
-        catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
-    }
+ override fun onCreate(savedInstanceState: Bundle?) {
+  super.onCreate(savedInstanceState)
+  window.statusBarColor = android.graphics.Color.rgb(10,15,13)
+  window.navigationBarColor = android.graphics.Color.rgb(10,15,13)
+  val web = WebView(this)
+  web.settings.javaScriptEnabled = true
+  web.webViewClient = WebViewClient()
+  web.loadDataWithBaseURL(null, page, "text/html", "UTF-8", null)
+  setContentView(web)
+ }
+ private val page = """
+<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f0e;color:#f2f5f3;font-family:Arial,sans-serif}header{height:62px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #222a27}header b{font-size:19px;color:#58dba2}header span{color:#53d6a0;font-size:12px;margin-left:auto}.wrap{padding:22px 18px 100px;max-width:720px;margin:auto}.hero{margin:34px 0 26px}.mark{width:54px;height:54px;border:1px solid #315d4b;border-radius:18px;display:grid;place-items:center;color:#5be0a8;font-size:28px;background:#12221b}.hero h1{font-size:28px;margin:20px 0 8px}.muted{color:#9ba7a1;line-height:1.5}.suggest{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:25px}.chip{border:1px solid #28332e;background:#151c19;border-radius:16px;padding:14px;color:#dce7e1;text-align:left;font-size:13px;min-height:68px}.chat{display:flex;flex-direction:column;gap:12px;margin-top:20px}.msg{padding:14px 16px;border-radius:18px;line-height:1.5;font-size:14px;max-width:88%}.bot{background:#17211c;border:1px solid #28382f;align-self:flex-start}.user{background:#1e5b43;align-self:flex-end}.inputbar{position:fixed;bottom:0;left:0;right:0;padding:12px 14px;background:#0b0f0e}.entry{max-width:720px;margin:auto;display:flex;gap:8px;background:#1a211e;border:1px solid #344139;border-radius:24px;padding:7px 8px 7px 16px}.entry input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:15px}.entry button{width:42px;height:42px;border:0;border-radius:50%;background:#54d69d;color:#082016;font-size:20px}.foot{text-align:center;color:#65716b;font-size:11px;margin-top:24px}
+</style></head><body><header><b>✳ XUI</b><span>PREVIEW 0.1</span></header><main class="wrap"><section class="hero"><div class="mark">✳</div><h1>Halo! Selamat datang.</h1><div class="muted">Ruang digital yang sederhana, nyaman, dan fokus.</div><div class="suggest"><button class="chip" onclick="ask('Bantu aku belajar membuat aplikasi Android')">Belajar bikin aplikasi</button><button class="chip" onclick="ask('Berikan tips untuk Xiaomi 13T')">Tips Xiaomi 13T</button><button class="chip" onclick="ask('Buatkan ide proyek sederhana')">Ide proyek baru</button><button class="chip" onclick="ask('Apa saja yang bisa dilakukan XUI?')">Jelajahi XUI</button></div></section><section id="chat" class="chat"></section><div class="foot">XUI DEMO • Belum terhubung ke layanan AI</div></main><div class="inputbar"><div class="entry"><input id="prompt" placeholder="Ketik pesan..." autocomplete="off"><button onclick="send()">➤</button></div></div><script>function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;document.getElementById('chat').appendChild(d)}function send(){let e=document.getElementById('prompt'),t=e.value.trim();if(!t)return;add(t,'user');e.value='';setTimeout(()=>add('Pesanmu tampil di demo XUI. Berikutnya kita bisa belajar menghubungkannya ke backend milikmu.','bot'),250)}function ask(t){document.getElementById('prompt').value=t;send()}document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});</script></body></html>
+"""
 }
